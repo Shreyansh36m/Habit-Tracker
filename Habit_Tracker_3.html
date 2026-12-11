@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ff;--surface:#ffffff;--text:#1d1a33;--muted:#6b6785;--a:#7c5cff;--b:#ff6fb5;--c:#2fd6b0;--line:#e6e2f7;--shadow:0 10px 30px rgba(90,70,200,.12);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d1f;--surface:#1a1733;--text:#f2f0ff;--muted:#a29fc4;--line:#2c2850;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0d1f;--surface:#1a1733;--text:#f2f0ff;--muted:#a29fc4;--line:#2c2850;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;padding:24px;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 9s ease-in-out infinite}
+.b1{width:340px;height:340px;background:var(--a);top:-80px;left:-80px}
+.b2{width:300px;height:300px;background:var(--b);bottom:-60px;right:-60px;animation-delay:-3s}
+.b3{width:240px;height:240px;background:var(--c);top:40%;left:55%;animation-delay:-6s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-40px) scale(1.12)}}
+.emoji{position:absolute;font-size:2rem;animation:rise 7s linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(40px) rotate(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-90vh) rotate(25deg);opacity:0}}
+.hero-in{position:relative;z-index:2;max-width:680px}
+.pill{display:inline-block;padding:6px 16px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:.9rem;color:var(--muted);animation:up .8s both}
+h1{font-size:clamp(2.6rem,9vw,5.2rem);line-height:1.02;margin:18px 0;font-weight:800;animation:up .8s .15s both}
+h1 span{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero p{font-size:1.15rem;color:var(--muted);margin:0 auto 28px;max-width:480px;animation:up .8s .3s both}
+#affirm{display:block;margin-top:14px;min-height:1.5em;font-weight:600;color:var(--a);transition:opacity .4s}
+.cta{padding:16px 34px;border-radius:99px;font-weight:600;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 30px rgba(124,92,255,.4);transition:transform .2s,box-shadow .2s;animation:up .8s .45s both,pulse 2.4s 1.5s infinite}
+.cta:hover{transform:translateY(-3px) scale(1.04)}
+.cta:active{transform:scale(.94)}
+@keyframes pulse{50%{box-shadow:0 12px 44px rgba(255,111,181,.6)}}
+.app{max-width:1180px;margin:0 auto;padding:60px 20px 80px}
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between;margin-bottom:24px;min-height:84px}
+.top h2{margin:0;font-size:2rem}
+.top small{color:var(--muted)}
+.ring{width:84px;height:84px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.1rem}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.btn{padding:12px 20px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font-weight:600;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.95)}
+.btn.pri{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 18px}
+.list{display:grid;gap:14px}
+.card{display:flex;align-items:center;gap:14px;background:var(--surface);padding:16px;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(14px)}to{opacity:1;transform:none}}
+.chk{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--a);background:transparent;flex:none;font-size:1.3rem;color:#fff;transition:all .25s}
+.chk.on{background:linear-gradient(135deg,var(--c),var(--a));border-color:transparent;transform:scale(1.1) rotate(360deg)}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.info.done b{text-decoration:line-through;opacity:.55}
+.info span{color:var(--muted);font-size:.95rem}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--bg);font-size:1rem;transition:transform .15s}
+.ic:hover{transform:scale(1.12)}.ic:active{transform:scale(.9)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);background:var(--surface);border-radius:20px;border:2px dashed var(--line)}
+.modal{position:fixed;inset:0;background:rgba(10,8,30,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;backdrop-filter:blur(4px)}
+.modal.open{display:flex}
+.box{background:var(--surface);width:100%;max-width:400px;border-radius:24px;padding:26px;animation:pop .35s both}
+.box h3{margin:0 0 16px}
+.box label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
+.box input,.box select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.box input:focus,.box select:focus{outline:2px solid var(--a)}
+.tm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;gap:10px;margin-top:22px}.row .btn{flex:1}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translate(-50%,-140%);background:var(--surface);padding:14px 20px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.3);border:1px solid var(--line);z-index:99;transition:transform .5s cubic-bezier(.2,1.4,.4,1);max-width:92vw;font-weight:600}
+.toast.show{transform:translate(-50%,0)}
+.sp{position:fixed;pointer-events:none;z-index:200;width:10px;height:10px;border-radius:50%}
+.cols{display:grid;gap:44px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr;align-items:start}}
+.card.t{flex-wrap:wrap}
+.card.t.due{border-color:var(--b)}
+.tact{display:flex;gap:8px;width:100%;margin-top:4px}
+.tact .btn{flex:1;padding:10px;font-size:.95rem}
+.btn.no{color:#e0457b}
+.tag{font-size:.8rem;color:var(--b);font-weight:600}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="hero-in">
+    <span class="pill">✨ Small steps, big change</span>
+    <h1>Build better days with <span>Habit Tracker</span></h1>
+    <p>Pick up to six daily habits, choose a time, and get a gentle nudge right when it matters.<span id="affirm"></span></p>
+    <button class="cta" id="start">Start building habits →</button>
+  </div>
+</section>
+
+<main class="app" id="app"><div class="cols"><section class="col">
+  <div class="top">
+    <div><h2>Today’s habits</h2><small id="dateTxt"></small></div>
+    <div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="arc" cx="42" cy="42" r="34" fill="none" stroke="var(--a)" stroke-width="9" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" style="transition:stroke-dashoffset .8s ease"/></svg><b id="pct">0%</b></div>
+  </div>
+  <div class="bar">
+    <button class="btn pri" id="add">＋ Add habit</button>
+    <button class="btn" id="notif">🔔 Enable reminders</button>
+    <span id="count" class="note" style="margin:0"></span>
+  </div>
+  <p class="note">Reminders fire at your chosen time while this page is open in a tab. Keep it open (or installed on your home screen) to be notified.</p>
+  <div class="list" id="list"></div>
+  </section>
+  <section class="col">
+    <div class="top"><div><h2>Task reminders</h2><small>One-time tasks · removed once done</small></div></div>
+    <div class="bar"><button class="btn pri" id="tadd">＋ Add task</button><span id="tcount" class="note" style="margin:0"></span></div>
+    <p class="note">At the set time you get a notification with “Done” and “Not done”. Done removes the task. Not done reminds you again in 10 minutes.</p>
+    <div class="list" id="tlist"></div>
+  </section></div>
+</main>
+<footer>Made with 💜 · Your habits are saved on this device</footer>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 id="mt">New habit</h3>
+  <label for="name">What do you want to do daily?</label>
+  <input id="name" maxlength="40" placeholder="e.g. Drink a glass of water" autocomplete="off">
+  <label>Reminder time</label>
+  <div class="tm"><select id="hh"></select><select id="mm"></select><select id="ap"><option>AM</option><option>PM</option></select></div>
+  <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn pri" id="save">Save</button></div>
+</div></div>
+<div class="modal" id="tmodal"><div class="box">
+  <h3>New task</h3>
+  <label for="tname">What is the task?</label>
+  <input id="tname" maxlength="60" placeholder="e.g. Call the bank" autocomplete="off">
+  <label for="tdate">Date</label>
+  <input id="tdate" type="date">
+  <label>Reminder time</label>
+  <div class="tm"><select id="thh"></select><select id="tmm"></select><select id="tap"><option>AM</option><option>PM</option></select></div>
+  <div class="row"><button class="btn" id="tcancel">Cancel</button><button class="btn pri" id="tsave">Save</button></div>
+</div></div>
+<div class="modal" id="amodal"><div class="box" style="text-align:center">
+  <h3>⏰ Task reminder</h3>
+  <p id="aname" style="font-size:1.2rem;font-weight:600;margin:0"></p>
+  <div class="row"><button class="btn no" id="anot">✗ Not done</button><button class="btn pri" id="adone">✓ Done</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var MAX=6,KEY='habit-tracker-v1',habits=[],editId=null;
+var $=function(i){return document.getElementById(i)};
+function load(){try{var r=localStorage.getItem(KEY);habits=r?JSON.parse(r):[]}catch(e){habits=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(habits))}catch(e){}}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function p2(n){return (n<10?'0':'')+n}
+function fmt(t){var a=t.split(':'),h=+a[0],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+a[1]+' '+ap}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* sparkle burst on every click */
+document.addEventListener('pointerdown',function(e){
+  var cols=['#7c5cff','#ff6fb5','#2fd6b0','#ffd166'];
+  for(var i=0;i<12;i++){
+    var s=document.createElement('div');s.className='sp';
+    s.style.left=e.clientX-5+'px';s.style.top=e.clientY-5+'px';s.style.background=cols[i%4];
+    document.body.appendChild(s);
+    var a=Math.PI*2*i/12+Math.random()*.4,d=30+Math.random()*40;
+    var an=s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) scale(0)',opacity:0}],{duration:600+Math.random()*250,easing:'cubic-bezier(.2,.8,.3,1)'});
+    an.onfinish=(function(el){return function(){el.remove()}})(s);
+  }
+});
+
+/* floating hero emoji + affirmations */
+var em=['🌱','💧','📚','🏃','🧘','⭐','🎯','💪'];
+for(var i=0;i<8;i++){var x=document.createElement('div');x.className='emoji';x.textContent=em[i];x.style.left=(6+i*12)+'%';x.style.bottom='-20px';x.style.animationDelay=(i*0.9)+'s';x.style.animationDuration=(6+i%3*2)+'s';document.querySelector('.hero').appendChild(x)}
+var af=['You’ve got this 💪','One habit at a time 🌱','Progress over perfection ✨','Today is a fresh start ☀️'],ai=0;
+function aff(){var e=$('affirm');e.style.opacity=0;setTimeout(function(){e.textContent=af[ai++%af.length];e.style.opacity=1},400)}
+aff();setInterval(aff,3200);
+$('start').onclick=function(){$('app').scrollIntoView({behavior:'smooth'})};
+
+/* time selects */
+for(var h=1;h<=12;h++)$('hh').add(new Option(h,h));
+for(var m=0;m<60;m++)$('mm').add(new Option(p2(m),p2(m)));
+
+function render(){
+  var t=today(),list=$('list');list.innerHTML='';
+  var done=habits.filter(function(h){return h.done===t}).length;
+  if(!habits.length)list.innerHTML='<div class="empty">🌟 No habits yet.<br>Tap “Add habit” to create your first one.</div>';
+  habits.slice().sort(function(a,b){return a.time<b.time?-1:1}).forEach(function(h,i){
+    var d=h.done===t,c=document.createElement('div');c.className='card';c.style.animationDelay=i*60+'ms';
+    c.innerHTML='<button class="chk'+(d?' on':'')+'" aria-label="Mark done">'+(d?'✓':'')+'</button><div class="info'+(d?' done':'')+'"><b>'+esc(h.name)+'</b><span>⏰ '+fmt(h.time)+'</span></div><button class="ic ed" aria-label="Edit">✏️</button><button class="ic dl" aria-label="Delete">🗑️</button>';
+    c.querySelector('.chk').onclick=function(){h.done=d?null:t;save();render();if(!d)toast('🎉 Nice work on “'+h.name+'”!')};
+    c.querySelector('.ed').onclick=function(){openM(h)};
+    c.querySelector('.dl').onclick=function(){if(confirm('Delete “'+h.name+'”?')){habits=habits.filter(function(x){return x.id!==h.id});save();render()}};
+    list.appendChild(c);
+  });
+  var pc=habits.length?Math.round(done/habits.length*100):0;
+  $('pct').textContent=pc+'%';$('arc').style.strokeDashoffset=213.6*(1-pc/100);
+  $('count').textContent=habits.length+' / '+MAX+' habits';
+  $('add').disabled=habits.length>=MAX;
+  $('dateTxt').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+}
+
+function openM(h){
+  editId=h?h.id:null;$('mt').textContent=h?'Edit habit':'New habit';
+  $('name').value=h?h.name:'';
+  var p=(h?h.time:'08:00').split(':'),H=+p[0];
+  $('ap').value=H>=12?'PM':'AM';$('hh').value=H%12||12;$('mm').value=p[1];
+  $('modal').classList.add('open');setTimeout(function(){$('name').focus()},50);
+}
+function closeM(){$('modal').classList.remove('open')}
+$('add').onclick=function(){if(habits.length<MAX)openM(null)};
+$('cancel').onclick=closeM;
+$('modal').addEventListener('pointerdown',function(e){if(e.target===$('modal'))closeM()});
+$('save').onclick=function(){
+  var n=$('name').value.trim();if(!n){$('name').focus();return}
+  var h=+$('hh').value%12;if($('ap').value==='PM')h+=12;
+  var time=p2(h)+':'+$('mm').value;
+  if(editId){var x=habits.filter(function(y){return y.id===editId})[0];x.name=n;x.time=time;x.fired=null}
+  else habits.push({id:Date.now()+''+Math.floor(Math.random()*99),name:n,time:time,done:null,fired:null});
+  save();closeM();render();toast('✅ Saved! Reminder set for '+fmt(time));
+};
+
+/* reminders */
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},4000)}
+function chime(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),n=0;[660,880,1100].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);var s=a.currentTime+i*.15;g.gain.setValueAtTime(.15,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.3)})}catch(e){}}
+function perm(){return ('Notification' in window)?Notification.permission:'unsupported'}
+function btnState(){var p=perm();$('notif').textContent=p==='granted'?'🔔 Reminders on':p==='denied'?'🔕 Blocked in browser':p==='unsupported'?'🔕 Not supported':'🔔 Enable reminders'}
+$('notif').onclick=function(){
+  if(perm()==='default'){try{Notification.requestPermission().then(function(){btnState();if(perm()==='granted')toast('🔔 Reminders enabled!')})}catch(e){}}
+  else if(perm()==='granted')toast('🔔 Reminders are already on');
+  else toast('Allow notifications in your browser’s site settings.');
+};
+function check(){
+  var d=new Date(),now=p2(d.getHours())+':'+p2(d.getMinutes()),t=today();
+  habits.forEach(function(h){
+    if(h.time===now&&h.fired!==t&&h.done!==t){
+      h.fired=t;save();chime();toast('⏰ Time for: '+h.name);
+      if(perm()==='granted'){try{new Notification('Habit Tracker ✨',{body:'It’s '+fmt(h.time)+' — time to '+h.name+'!'})}catch(e){}}
+    }
+  });
+}
+/* ===== Task reminders ===== */
+var TK='task-reminders-v1',TMAX=10,tasks=[],alertId=null;
+function loadT(){try{var r=localStorage.getItem(TK);tasks=r?JSON.parse(r):[]}catch(e){tasks=[]}}
+function saveT(){try{localStorage.setItem(TK,JSON.stringify(tasks))}catch(e){}}
+function isoD(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function fmtAt(at){return new Date(at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+for(var h2=1;h2<=12;h2++)$('thh').add(new Option(h2,h2));
+for(var m2=0;m2<60;m2++)$('tmm').add(new Option(p2(m2),p2(m2)));
+function renderT(){
+  var l=$('tlist');l.innerHTML='';
+  if(!tasks.length)l.innerHTML='<div class="empty">📝 No tasks yet.<br>Tap “Add task” to set a reminder.</div>';
+  tasks.slice().sort(function(a,b){return a.at-b.at}).forEach(function(t,i){
+    var c=document.createElement('div');c.className='card t'+(t.fired?' due':'');c.style.animationDelay=i*60+'ms';
+    c.innerHTML='<div class="info"><b>'+esc(t.name)+'</b><span>⏰ '+fmtAt(t.at)+'</span>'+(t.fired?' <span class="tag">· Did you do it?</span>':t.snoozed?' <span class="tag">· reminding again</span>':'')+'</div><button class="ic dl" aria-label="Remove task">🗑️</button>'+(t.fired?'<div class="tact"><button class="btn no nd">✗ Not done</button><button class="btn pri dn">✓ Done</button></div>':'');
+    c.querySelector('.dl').onclick=function(){if(confirm('Remove “'+t.name+'”?')){taskGone(t.id);toast('Task removed')}};
+    if(t.fired){c.querySelector('.dn').onclick=function(){taskDone(t.id)};c.querySelector('.nd').onclick=function(){taskNot(t.id)}}
+    l.appendChild(c);
+  });
+  $('tcount').textContent=tasks.length+' / '+TMAX+' tasks';
+  $('tadd').disabled=tasks.length>=TMAX;
+}
+function taskGone(id){tasks=tasks.filter(function(x){return x.id!==id});saveT();if(alertId===id)closeA();renderT()}
+function taskDone(id){taskGone(id);toast('🎉 Task done and removed!')}
+function taskNot(id){
+  var t=tasks.filter(function(x){return x.id===id})[0];if(!t)return;
+  t.fired=false;t.snoozed=true;t.at=Date.now()+10*60000;saveT();if(alertId===id)closeA();renderT();toast('Okay, I’ll remind you again in 10 minutes ⏳');
+}
+function showA(t){alertId=t.id;$('aname').textContent=t.name;$('amodal').classList.add('open')}
+function closeA(){alertId=null;$('amodal').classList.remove('open')}
+$('adone').onclick=function(){if(alertId)taskDone(alertId)};
+$('anot').onclick=function(){if(alertId)taskNot(alertId)};
+$('amodal').addEventListener('pointerdown',function(e){if(e.target===$('amodal'))closeA()});
+function tcheck(){
+  var now=Date.now(),fresh=null;
+  tasks.forEach(function(t){
+    if(!t.fired&&now>=t.at){
+      t.fired=true;fresh=fresh||t;
+      if(perm()==='granted'){try{new Notification('Task reminder ⏰',{body:t.name+' — open the page to mark Done / Not done'})}catch(e){}}
+    }
+  });
+  if(fresh){saveT();chime();renderT();if(!alertId)showA(fresh)}
+}
+function openT(){
+  var d=new Date(Date.now()+10*60000);
+  $('tname').value='';$('tdate').value=isoD(new Date());$('tdate').min=isoD(new Date());
+  $('tap').value=d.getHours()>=12?'PM':'AM';$('thh').value=d.getHours()%12||12;$('tmm').value=p2(d.getMinutes());
+  $('tmodal').classList.add('open');setTimeout(function(){$('tname').focus()},50);
+}
+function closeT(){$('tmodal').classList.remove('open')}
+$('tadd').onclick=function(){if(tasks.length<TMAX)openT()};
+$('tcancel').onclick=closeT;
+$('tmodal').addEventListener('pointerdown',function(e){if(e.target===$('tmodal'))closeT()});
+$('tsave').onclick=function(){
+  var n=$('tname').value.trim();if(!n){$('tname').focus();return}
+  var dv=$('tdate').value;if(!dv){$('tdate').focus();return}
+  var p=dv.split('-'),h=+$('thh').value%12;if($('tap').value==='PM')h+=12;
+  var at=new Date(+p[0],+p[1]-1,+p[2],h,+$('tmm').value).getTime();
+  if(at<=Date.now()){toast('⚠️ Please choose a future time');return}
+  tasks.push({id:Date.now()+''+Math.floor(Math.random()*99),name:n,at:at,fired:false,snoozed:false});
+  saveT();closeT();renderT();toast('✅ Reminder set for '+fmtAt(at));
+};
+load();loadT();render();renderT();btnState();check();tcheck();setInterval(function(){check();tcheck()},10000);
+setInterval(render,60000);
+})();
+</script>
+</body>
+</html>
